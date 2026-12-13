@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 3b99e76aa41bfe1a636c376f932972e2d74026bdce73f9509d142b574d5c4f98
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 51c3e4b0914c71e9daac9bb626ed4d06577515df4d04e85b874f57b9fb3b2ce8
 """Einrichtung und Optionen von Health Center."""
 from __future__ import annotations
 

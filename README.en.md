@@ -1,9 +1,16 @@
 | [🇩🇪<br>**Deutsch**](README.md) | 🇬🇧<br>**English** | [🇳🇱<br>**Nederlands**](README.nl.md) |
 |:-:|:-:|:-:|
 
+[![Subscribe on YouTube](https://img.shields.io/badge/YouTube-Subscribe-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@meinesmartewelt?sub_confirmation=1)
+[![Facebook](https://img.shields.io/badge/Facebook-Follow-1877F2?logo=facebook&logoColor=white)](https://www.facebook.com/meinesmartewelt)
+[![Instagram](https://img.shields.io/badge/Instagram-Follow-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/meinesmartewelt)
+[![TikTok](https://img.shields.io/badge/TikTok-Follow-000000?logo=tiktok&logoColor=white)](https://www.tiktok.com/@meinesmartewelt)
+[![Blog](https://img.shields.io/badge/Blog-Read-3b6642)](https://meinesmartewelt.de)
+[![Support](https://img.shields.io/badge/Support-Linktree-ed8c2a)](https://meinesmartewelt.de/linktree)
+
 ![Health Center banner](docs/images/health-center.webp)
 
-# Health Center 0.0.1
+# Health Center 0.0.2
 
 📖 Blog post: [meinesmartewelt.de](https://meinesmartewelt.de) (German)
 
@@ -17,6 +24,10 @@ Health Center automatically detects which health sensors you enabled in the Home
 - Own daily history with recorder backfill; daily goals per profile; event when a goal is reached.
 - Privacy: non-administrators only see their own profile (can be turned off).
 - Languages: German, English, Dutch.
+
+## New in 0.0.2
+
+Experimental features are always active and only marked: the master switch and the single switches (integration and card) are gone, stored values are ignored. New: "Experimentell" badge with green check mark and red cross, feedback and wishes, a list of experimental features and "Meine smarte Welt" in the card settings, buttons and a privacy section in the README.
 
 ## New in 0.0.1
 
@@ -53,7 +64,7 @@ zoom: 1
 read_only: false
 ```
 
-Each category has a switch `show_<category>` (`overview`, `activity`, `sleep`, `heart`, `body`, `stats`, `settings`). `profile` pins a profile (person entity). The “Body” tab only appears with the experimental features.
+Each category has a switch `show_<category>` (`overview`, `activity`, `sleep`, `heart`, `body`, `stats`, `settings`). `profile` pins a profile (person entity). The “Body” tab is experimental and carries the badge.
 
 ## Colors
 
@@ -90,11 +101,20 @@ The version is shown in the card (cog → App version), at the top of the card e
 
 ## Settings
 
-Options (Configure): all profiles visible to everyone, send events, import history (days), default goals, experimental features.
+Options (Configure): all profiles visible to everyone, send events, import history (days), default goals.
 
 ## Security
 
 Write actions are administrator-only, input is validated in the backend, texts in the card are escaped, colors use an allowlist. **Note:** the Companion App sensors themselves are visible to all users in Home Assistant; Health Center only restricts the card. History queries (`details`) only work for visible profiles.
+
+## Feedback and privacy
+
+- Feedback goes to `https://feedback.meinesmartewelt.de/`. Something is sent **only after you click** "Send" or "Submit".
+- The green check mark sends the project, version, feature key and the Home Assistant version. The window shows exactly these details beforehand.
+- The red cross, "Give feedback" and "Suggest a wish" open the page in a window. **The popup only loads feedback.meinesmartewelt.de after a click.** There you can add text and images.
+- No names, entity IDs, addresses or logs are sent automatically.
+- Whether you already gave feedback on a feature is remembered by Home Assistant in your user data (`frontend/user_data`, key `health_center_feedback`), for the current version only.
+- Tickets and help: [meinesmartewelt.de/meine-tickets](https://meinesmartewelt.de/meine-tickets).
 
 ## Known limitations
 
@@ -116,6 +136,7 @@ Write actions are administrator-only, input is validated in the backend, texts i
 
 | Version | Change |
 |---|---|
+| **0.0.2** | Experimental features always active and marked (no switches), feedback, "Meine smarte Welt", release workflow |
 | **0.0.1** | First version |
 
 ## File integrity
@@ -125,11 +146,11 @@ SHA-256 of the JSON files. The `.py`, `.js` and `.yaml` files carry their hash i
 | Datei | SHA-256 |
 |---|---|
 | `custom_components/health_center/icons.json` | `0eff86dff91d31975f01248b8e9741579a6555e0a1e9ac9bf550c5c538879b18` |
-| `custom_components/health_center/manifest.json` | `ca5c51341458279f688139bf5f87ac4457a26976aa6488e22bb2ee2cea44ca5c` |
-| `custom_components/health_center/strings.json` | `477d7270031864eb2a133dc6f250dc8d2dc5cf1d5d63f330079bef0b760b8260` |
-| `custom_components/health_center/translations/de.json` | `477d7270031864eb2a133dc6f250dc8d2dc5cf1d5d63f330079bef0b760b8260` |
-| `custom_components/health_center/translations/en.json` | `1c14951fe35af542ad04142b19852651948221998be6cd68a9e9b8eac62f1882` |
-| `custom_components/health_center/translations/nl.json` | `64dc7f0e412b65c830d01f5071e6e84893f141d329d31edbb38bc9bce5f807a8` |
+| `custom_components/health_center/manifest.json` | `e1e1f47373abb96e7872a23330e55dd501129d8337fb828fe6792eb0f84ff958` |
+| `custom_components/health_center/strings.json` | `2441a7805af80da00bdd9959951467cf457529ac8d6f2f388c3ac832ea6297d0` |
+| `custom_components/health_center/translations/de.json` | `2441a7805af80da00bdd9959951467cf457529ac8d6f2f388c3ac832ea6297d0` |
+| `custom_components/health_center/translations/en.json` | `1159ffc22d5a6f1f84b72fc726304226359e784022b9dc670ee555bd66b3c2ec` |
+| `custom_components/health_center/translations/nl.json` | `41b4cf3811faab20ae7ce5e3574db20ef65dfd256acdd7853e48077e53c95c48` |
 
 ## License
 

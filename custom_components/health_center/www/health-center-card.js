@@ -1,4 +1,4 @@
-// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 85bc3b4ea7fa8f8aa4f8653cc204a9f17da5d1a4583441c2487d8349bf200ee9
+// SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 6ce290dc35fd228ece4e354be0bf2a919a578679790fe53f18ee67748908e784
 "use strict";
 /* Health Center Karte – Gesundheitsdaten der Home-Assistant-Companion-App.
    Reine Web-Komponente ohne externe Bibliotheken. Alle Texte werden maskiert. */

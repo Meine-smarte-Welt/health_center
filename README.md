@@ -1,9 +1,16 @@
 | 🇩🇪<br>**Deutsch** | [🇬🇧<br>**English**](README.en.md) | [🇳🇱<br>**Nederlands**](README.nl.md) |
 |:-:|:-:|:-:|
 
+[![YouTube abonnieren](https://img.shields.io/badge/YouTube-Abonnieren-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@meinesmartewelt?sub_confirmation=1)
+[![Facebook](https://img.shields.io/badge/Facebook-Folgen-1877F2?logo=facebook&logoColor=white)](https://www.facebook.com/meinesmartewelt)
+[![Instagram](https://img.shields.io/badge/Instagram-Folgen-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/meinesmartewelt)
+[![TikTok](https://img.shields.io/badge/TikTok-Folgen-000000?logo=tiktok&logoColor=white)](https://www.tiktok.com/@meinesmartewelt)
+[![Blog](https://img.shields.io/badge/Blog-Lesen-3b6642)](https://meinesmartewelt.de)
+[![Unterstützen](https://img.shields.io/badge/Unterst%C3%BCtzen-Linktree-ed8c2a)](https://meinesmartewelt.de/linktree)
+
 ![Health Center Banner](docs/images/health-center.webp)
 
-# Health Center 0.0.1
+# Health Center 0.0.2
 
 📖 Blogbeitrag: [meinesmartewelt.de](https://meinesmartewelt.de)
 
@@ -17,6 +24,10 @@ Health Center erkennt automatisch, welche Gesundheitssensoren Du in der Home-Ass
 - Eigener Tagesverlauf mit Nachladen aus dem Recorder; Tagesziele je Profil; Ereignis bei erreichtem Ziel.
 - Datenschutz: Nicht-Administratoren sehen nur ihr eigenes Profil (abschaltbar).
 - Mehrsprachig: Deutsch, Englisch, Niederländisch.
+
+## Neu in 0.0.2
+
+Experimentelles ist immer aktiv und nur gekennzeichnet: Der Hauptschalter und die Einzelschalter (Integration und Karte) entfallen, gespeicherte Werte werden ignoriert. Neu: Badge „Experimentell“ mit grünem Haken und rotem Kreuz, Rückmeldung und Wunsch, Liste der experimentellen Funktionen und „Meine smarte Welt“ in den Einstellungen der Karte, Schaltflächen und Datenschutz-Abschnitt in der README.
 
 ## Neu in 0.0.1
 
@@ -53,7 +64,7 @@ zoom: 1
 read_only: false
 ```
 
-Jede Kategorie hat einen Schalter `show_<kategorie>` (`overview`, `activity`, `sleep`, `heart`, `body`, `stats`, `settings`). `profile` legt ein festes Profil fest (Person-Entität). Der Tab „Körper“ erscheint nur mit den experimentellen Funktionen.
+Jede Kategorie hat einen Schalter `show_<kategorie>` (`overview`, `activity`, `sleep`, `heart`, `body`, `stats`, `settings`). `profile` legt ein festes Profil fest (Person-Entität). Der Tab „Körper“ ist experimentell und trägt das Badge.
 
 ## Farben
 
@@ -90,11 +101,20 @@ Die Version steht in der Karte (Zahnrad → App-Version), oben im Karten-Editor 
 
 ## Einstellungen
 
-Optionen (Konfigurieren): alle Profile für alle sichtbar, Ereignisse senden, Verlauf nachladen (Tage), Standardziele, experimentelle Funktionen.
+Optionen (Konfigurieren): alle Profile für alle sichtbar, Ereignisse senden, Verlauf nachladen (Tage), Standardziele.
 
 ## Sicherheit
 
 Schreibende Aktionen nur für Administratoren, Eingaben werden im Backend geprüft, Texte in der Karte maskiert, Farben nur per Allowlist. **Hinweis:** Die Companion-App-Sensoren selbst sind in Home Assistant für alle Benutzer sichtbar; Health Center beschränkt nur die Karte. Der Verlaufsabruf (`details`) ist nur für sichtbare Profile möglich.
+
+## Rückmeldung und Datenschutz
+
+- Rückmeldungen gehen an `https://feedback.meinesmartewelt.de/`. Gesendet wird **nur nach Deinem Klick** auf „Senden“ bzw. „Absenden“.
+- Der grüne Haken sendet Projekt, Version, Funktionsschlüssel und die Home-Assistant-Version. Das Fenster zeigt vorher genau diese Angaben.
+- Rotes Kreuz, „Rückmeldung geben“ und „Wunsch vorschlagen“ öffnen die Seite in einem Fenster. **Das Popup lädt erst nach einem Klick die Seite auf feedback.meinesmartewelt.de.** Dort kannst Du Text und Bilder hinzufügen.
+- Es werden keine Namen, Entitäts-IDs, Adressen oder Protokolle automatisch mitgeschickt.
+- Ob Du zu einer Funktion schon eine Rückmeldung gegeben hast, merkt sich Home Assistant in Deinen Benutzerdaten (`frontend/user_data`, Schlüssel `health_center_feedback`), nur für die aktuelle Version.
+- Tickets und Hilfe: [meinesmartewelt.de/meine-tickets](https://meinesmartewelt.de/meine-tickets).
 
 ## Bekannte Einschränkungen
 
@@ -116,6 +136,7 @@ Schreibende Aktionen nur für Administratoren, Eingaben werden im Backend geprü
 
 | Version | Änderung |
 |---|---|
+| **0.0.2** | Experimentelles immer aktiv und gekennzeichnet (keine Schalter mehr), Rückmeldung, „Meine smarte Welt“, Release-Workflow |
 | **0.0.1** | Erste Version |
 
 ## Datei-Integrität
@@ -125,11 +146,11 @@ SHA-256 der JSON-Dateien. Die Dateien `.py`, `.js`, `.yaml` tragen den Hash in d
 | Datei | SHA-256 |
 |---|---|
 | `custom_components/health_center/icons.json` | `0eff86dff91d31975f01248b8e9741579a6555e0a1e9ac9bf550c5c538879b18` |
-| `custom_components/health_center/manifest.json` | `ca5c51341458279f688139bf5f87ac4457a26976aa6488e22bb2ee2cea44ca5c` |
-| `custom_components/health_center/strings.json` | `477d7270031864eb2a133dc6f250dc8d2dc5cf1d5d63f330079bef0b760b8260` |
-| `custom_components/health_center/translations/de.json` | `477d7270031864eb2a133dc6f250dc8d2dc5cf1d5d63f330079bef0b760b8260` |
-| `custom_components/health_center/translations/en.json` | `1c14951fe35af542ad04142b19852651948221998be6cd68a9e9b8eac62f1882` |
-| `custom_components/health_center/translations/nl.json` | `64dc7f0e412b65c830d01f5071e6e84893f141d329d31edbb38bc9bce5f807a8` |
+| `custom_components/health_center/manifest.json` | `e1e1f47373abb96e7872a23330e55dd501129d8337fb828fe6792eb0f84ff958` |
+| `custom_components/health_center/strings.json` | `2441a7805af80da00bdd9959951467cf457529ac8d6f2f388c3ac832ea6297d0` |
+| `custom_components/health_center/translations/de.json` | `2441a7805af80da00bdd9959951467cf457529ac8d6f2f388c3ac832ea6297d0` |
+| `custom_components/health_center/translations/en.json` | `1159ffc22d5a6f1f84b72fc726304226359e784022b9dc670ee555bd66b3c2ec` |
+| `custom_components/health_center/translations/nl.json` | `41b4cf3811faab20ae7ce5e3574db20ef65dfd256acdd7853e48077e53c95c48` |
 
 ## Lizenz
 

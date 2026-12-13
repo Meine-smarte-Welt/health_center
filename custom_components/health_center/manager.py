@@ -1,4 +1,4 @@
-# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): f9cf0a4c43476f9df14c7db90fbd86b32abfe17fff78aa9a63c2057bd0b2a146
+# SHA256 (Inhalt ab Zeile 2, d.h. dieser Datei ohne diese erste Zeile): 727273c2fab917e3dbcf38feee7176fa9a65f3d8b4e2d5f17a6eb662dc21b625
 """Zentrale Datenhaltung von Health Center: Erkennung, Profile, Verlauf, Auswertung."""
 from __future__ import annotations
 

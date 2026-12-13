@@ -1,8 +1,6 @@
-# Experimentelle Funktionen – Health Center 0.0.1
+# Experimentelle Funktionen – Health Center 0.0.2
 
-Alle Funktionen in dieser Liste sind **ungeprüft** (nicht an echten Geräten getestet) und standardmäßig **ausgeblendet**.
-Freischalten: Einstellungen → Geräte & Dienste → Health Center → Konfigurieren → „Experimentelle Funktionen anzeigen“, danach einzeln auswählen.
-In der Karte zusätzlich: Editor → Gruppe „Experimentell“ → `show_experimental` und der Schalter je Funktion (`exp_<name>`).
+Alle Funktionen in dieser Liste sind **ungeprüft** (nicht an echten Geräten getestet), aber seit 0.0.2 **immer aktiv und sichtbar**. Es gibt keinen Hauptschalter, keine Einzelschalter in der Integration und keine Karten-Optionen `show_experimental` und `exp_<name>` mehr; gespeicherte Werte werden ignoriert. Jede Funktion trägt in der Karte das Badge „Experimentell“ (grüner Haken: funktioniert, rotes Kreuz: Problem); nach einer Rückmeldung verschwindet es für diese Version. Die Liste steht in der Karte unter *Einstellungen*.
 
 | Funktion | Schlüssel | Beschreibung | Status |
 |---|---|---|---|
