@@ -46,8 +46,6 @@ from .const import (
     NAME,
     OPT_ASSIGN,
     OPT_EVENTS,
-    OPT_EXPERIMENTAL,
-    OPT_EXPERIMENTAL_FEATURES,
     OPT_GOAL_EXERCISE,
     OPT_GOAL_SLEEP_HOURS,
     OPT_GOAL_STEPS,
@@ -178,11 +176,8 @@ class HealthCenterManager:
         return dict(self.entry.options)
 
     def active_features(self) -> set[str]:
-        """Aktive experimentelle Funktionen (Hauptschalter UND Einzelschalter)."""
-        if not self.options.get(OPT_EXPERIMENTAL, False):
-            return set()
-        chosen = self.options.get(OPT_EXPERIMENTAL_FEATURES, []) or []
-        return {k for k in chosen if k in EXPERIMENTAL_FEATURES}
+        """Aktive experimentelle Funktionen: seit 0.0.2 immer alle (nur gekennzeichnet)."""
+        return set(EXPERIMENTAL_FEATURES)
 
     def goal(self, profile_id: str, key: str) -> float | None:
         """Ziel eines Profils (eigener Wert vor Standardwert)."""
@@ -953,7 +948,7 @@ class HealthCenterManager:
                 if is_admin else []
             ),
             "experimental": {
-                "enabled": bool(self.options.get(OPT_EXPERIMENTAL, False)),
+                "enabled": True,
                 "features": sorted(feats),
                 "available": sorted(EXPERIMENTAL_FEATURES),
             },

@@ -9,8 +9,6 @@ from homeassistant.core import HomeAssistant
 
 from .const import (
     OPT_EVENTS,
-    OPT_EXPERIMENTAL,
-    OPT_EXPERIMENTAL_FEATURES,
     OPT_GOAL_EXERCISE,
     OPT_GOAL_SLEEP_HOURS,
     OPT_GOAL_STEPS,
@@ -20,8 +18,6 @@ from .const import (
 
 _SAFE_OPTIONS = (
     OPT_EVENTS,
-    OPT_EXPERIMENTAL,
-    OPT_EXPERIMENTAL_FEATURES,
     OPT_GOAL_EXERCISE,
     OPT_GOAL_SLEEP_HOURS,
     OPT_GOAL_STEPS,

@@ -4,15 +4,18 @@ from __future__ import annotations
 
 DOMAIN = "health_center"
 NAME = "Health Center"
-VERSION = "0.0.1"
+VERSION = "0.0.2"
 GITHUB_REPO = "meine-smarte-welt/health_center"
 CARD_FILE = "health-center-card.js"
 CARD_URL_BASE = f"/{DOMAIN}_files"
 
 # --- Einrichtung / Optionen ------------------------------------------------
 CONF_NAME = "name"
-OPT_EXPERIMENTAL = "experimental_enabled"
-OPT_EXPERIMENTAL_FEATURES = "experimental_features"
+# Seit 0.0.2 gibt es keine Schalter für Experimentelles mehr (Regelwerk 12, Teil 0.5): alle experimentellen
+# Funktionen sind aktiv und nur gekennzeichnet. Alte gespeicherte Werte werden ignoriert.
+LEGACY_EXPERIMENTAL_KEYS = ("experimental_enabled", "experimental_features")
+YOUTUBE_URL = "https://www.youtube.com/@meinesmartewelt?sub_confirmation=1"
+LINKTREE_URL = "https://meinesmartewelt.de/linktree"
 OPT_SHOW_ALL = "show_all_profiles"
 OPT_HISTORY_DAYS = "history_days"
 OPT_EVENTS = "events_enabled"

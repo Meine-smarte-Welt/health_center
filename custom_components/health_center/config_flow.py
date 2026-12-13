@@ -11,9 +11,6 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
-    SelectSelector,
-    SelectSelectorConfig,
-    SelectSelectorMode,
 )
 
 from .const import (
@@ -23,17 +20,16 @@ from .const import (
     DEFAULT_GOAL_STEPS,
     DEFAULT_HISTORY_DAYS,
     DOMAIN,
-    EXPERIMENTAL_FEATURES,
     NAME,
     OPT_EVENTS,
-    OPT_EXPERIMENTAL,
-    OPT_EXPERIMENTAL_FEATURES,
     OPT_GOAL_EXERCISE,
     OPT_GOAL_SLEEP_HOURS,
     OPT_GOAL_STEPS,
     OPT_HISTORY_DAYS,
     OPT_SHOW_ALL,
+    LINKTREE_URL,
     VERSION,
+    YOUTUBE_URL,
 )
 
 _UPDATE_TEXT = {
@@ -56,6 +52,10 @@ def update_info(language: str, latest: str | None, available: bool, failed: bool
     return texts[1]
 
 
+# Hinweis mit Abo-Link und Linktree (Regelwerk 12, 0.13); URLs nicht in den Übersetzungen.
+_HINT = {"abo_url": YOUTUBE_URL, "linktree_url": LINKTREE_URL}
+
+
 class HealthCenterConfigFlow(ConfigFlow, domain=DOMAIN):
     """Einrichtung (nur eine Instanz)."""
 
@@ -67,7 +67,9 @@ class HealthCenterConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             return self.async_create_entry(title=user_input[CONF_NAME], data=user_input)
         return self.async_show_form(
-            step_id="user", data_schema=vol.Schema({vol.Required(CONF_NAME, default=NAME): str})
+            step_id="user",
+            data_schema=vol.Schema({vol.Required(CONF_NAME, default=NAME): str}),
+            description_placeholders=_HINT,
         )
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -128,21 +130,10 @@ class HealthCenterOptionsFlow(OptionsFlow):
                     NumberSelectorConfig(min=5, max=240, step=5, mode=NumberSelectorMode.BOX,
                                          unit_of_measurement="min")
                 ),
-                vol.Required(OPT_EXPERIMENTAL, default=opts.get(OPT_EXPERIMENTAL, False)): bool,
-                vol.Optional(
-                    OPT_EXPERIMENTAL_FEATURES, default=opts.get(OPT_EXPERIMENTAL_FEATURES, [])
-                ): SelectSelector(
-                    SelectSelectorConfig(
-                        options=list(EXPERIMENTAL_FEATURES),
-                        multiple=True,
-                        mode=SelectSelectorMode.LIST,
-                        translation_key="experimental_features",
-                    )
-                ),
             }
         )
         return self.async_show_form(
             step_id="init",
             data_schema=schema,
-            description_placeholders={"version": VERSION, "update_info": info},
+            description_placeholders={"version": VERSION, "update_info": info, **_HINT},
         )

@@ -3,7 +3,7 @@
 /* Health Center Karte – Gesundheitsdaten der Home-Assistant-Companion-App.
    Reine Web-Komponente ohne externe Bibliotheken. Alle Texte werden maskiert. */
 
-const CARD_VERSION = "0.0.1";
+const CARD_VERSION = "0.0.2";
 const DOMAIN = "health_center";
 const CARD_TAG = "health-center-card";
 const EDITOR_TAG = "health-center-card-editor";
@@ -21,14 +21,345 @@ const TAB_META = {
 };
 const CATEGORY_ICON_COLOR_KEYS = Object.fromEntries(TAB_ORDER.map((k) => [k, `color_icon_${k}`]));
 
-// ---------------------------------------------------------------- Experimentelle Funktionen
-// Schlüsselgleich zu EXPERIMENTAL_FEATURES in const.py
-const EXPERIMENTAL = {
-  extended_metrics: { since: "0.0.1", icon: "mdi:scale-bathroom", label: "exp_extended_metrics" },
-  sleep_score: { since: "0.0.1", icon: "mdi:sleep", label: "exp_sleep_score" },
-  profile_compare: { since: "0.0.1", icon: "mdi:account-multiple-check", label: "exp_profile_compare" },
-  trend_hints: { since: "0.0.1", icon: "mdi:chart-timeline-variant", label: "exp_trend_hints" },
+// --- Rückmeldung, experimentelle Funktionen und „Meine smarte Welt“ (seit 0.0.2) ------
+/* Rückmeldeknöpfe für die Karten von „Meine smarte Welt“ – übernommen aus der Vorlage
+   14_Vorlage-Rueckmeldung-Karte.md (Content System 4.6.0), in die Karte eingefügt (ohne export).
+   Ergänzt nach Regelwerk 12, Teil 0.11 und 0.13:
+   - Texte für alle Projektsprachen (nl, fr, es, sr, sr-Latn), Sprach-Tag wird nicht blind gekürzt,
+   - YouTube-Link mit ?sub_confirmation=1 und „Unterstützen“ (Linktree),
+   - Haken: onSent nach erfolgreichem Senden; Kreuz: onSent, wenn die Feedback-Seite nach dem
+     Absenden ein zweites Mal lädt (die Seite läuft ohne Skripte, so wie in FRITZ!Box Netzwerk),
+   - onClosed beim Schließen des Fensters, Liste mit Vermerk „Rückmeldung gegeben“.
+   Gesendet wird nur nach einem Klick auf „Senden“ bzw. „Absenden“; keine Namen, IDs, Adressen. */
+const MSW_ZIEL = 'https://feedback.meinesmartewelt.de/';
+const MSW_TICKETS = 'https://meinesmartewelt.de/meine-tickets';
+const MSW_UNTERSTUETZEN = 'https://meinesmartewelt.de/linktree';
+// Symbole aus Home Assistant (Material Design Icons). Für TikTok gibt es dort keines, deshalb die Note.
+const MSW_KANAELE = [
+  ['YouTube', 'mdi:youtube', 'https://www.youtube.com/@meinesmartewelt?sub_confirmation=1'],
+  ['Facebook', 'mdi:facebook', 'https://www.facebook.com/meinesmartewelt'],
+  ['Instagram', 'mdi:instagram', 'https://www.instagram.com/meinesmartewelt'],
+  ['TikTok', 'mdi:music-note', 'https://www.tiktok.com/@meinesmartewelt'],
+  ['GitHub', 'mdi:github', 'https://github.com/meine-smarte-welt'],
+  ['Blog', 'mdi:web', 'https://meinesmartewelt.de']];
+const MSW_TEXTE = {
+  de: {neu: 'Neu', experimentell: 'Experimentell', ok: 'Funktioniert bei mir', fehler: 'Fehler melden',
+    okTitel: 'Funktion als getestet melden?', fehlerTitel: 'Fehler melden', wunschTitel: 'Dein Wunsch', meldungTitel: 'Deine Rückmeldung',
+    gesendet: 'Das wird an meinesmartewelt.de gesendet:',
+    senden: 'Senden', abbrechen: 'Abbrechen', schliessen: 'Schließen', danke: 'Danke, angekommen.',
+    weg: 'Senden nicht möglich.', formular: 'Im Browser öffnen', rueck: 'Rückmeldung geben', wunsch: 'Wunsch vorschlagen',
+    hilfe: 'Individuelle Hilfe: meine Tickets', folgen: 'Folgen unterstützt meine Arbeit.', unterstuetzen: 'Unterstützen',
+    liste: 'Experimentelle Funktionen', bitte: 'Mit der Maus über „Experimentell“ fahren (am Handy antippen): ✓ funktioniert, ✕ Fehler.',
+    keine: 'Aktuell gibt es keine experimentellen Funktionen.', gegeben: 'Rückmeldung gegeben'},
+  en: {neu: 'New', experimentell: 'Experimental', ok: 'Works for me', fehler: 'Report a problem',
+    okTitel: 'Report this feature as tested?', fehlerTitel: 'What happened?', wunschTitel: 'Your wish', meldungTitel: 'Your feedback',
+    gesendet: 'This will be sent to meinesmartewelt.de:',
+    senden: 'Send', abbrechen: 'Cancel', schliessen: 'Close', danke: 'Thank you, received.',
+    weg: 'Could not send.', formular: 'Open in browser', rueck: 'Give feedback', wunsch: 'Request a feature',
+    hilfe: 'Individual help: my tickets', folgen: 'Following supports my work.', unterstuetzen: 'Support',
+    liste: 'Experimental features', bitte: 'Hover over “Experimental” (tap on a phone): ✓ works, ✕ problem.',
+    keine: 'There are no experimental features at the moment.', gegeben: 'Feedback given'},
+  nl: {neu: 'Nieuw', experimentell: 'Experimenteel', ok: 'Werkt bij mij', fehler: 'Probleem melden',
+    okTitel: 'Functie als getest melden?', fehlerTitel: 'Probleem melden', wunschTitel: 'Jouw wens', meldungTitel: 'Jouw feedback',
+    gesendet: 'Dit wordt naar meinesmartewelt.de gestuurd:',
+    senden: 'Versturen', abbrechen: 'Annuleren', schliessen: 'Sluiten', danke: 'Bedankt, ontvangen.',
+    weg: 'Versturen niet mogelijk.', formular: 'In browser openen', rueck: 'Feedback geven', wunsch: 'Wens voorstellen',
+    hilfe: 'Persoonlijke hulp: mijn tickets', folgen: 'Volgen steunt mijn werk.', unterstuetzen: 'Steunen',
+    liste: 'Experimentele functies', bitte: 'Beweeg de muis over „Experimenteel” (op de telefoon tikken): ✓ werkt, ✕ probleem.',
+    keine: 'Er zijn momenteel geen experimentele functies.', gegeben: 'Feedback gegeven'},
+  fr: {neu: 'Nouveau', experimentell: 'Expérimental', ok: 'Ça marche chez moi', fehler: 'Signaler un problème',
+    okTitel: 'Signaler cette fonction comme testée ?', fehlerTitel: 'Signaler un problème', wunschTitel: 'Ton souhait', meldungTitel: 'Ton retour',
+    gesendet: 'Ceci sera envoyé à meinesmartewelt.de :',
+    senden: 'Envoyer', abbrechen: 'Annuler', schliessen: 'Fermer', danke: 'Merci, bien reçu.',
+    weg: 'Envoi impossible.', formular: 'Ouvrir dans le navigateur', rueck: 'Donner un retour', wunsch: 'Proposer une idée',
+    hilfe: 'Aide individuelle : mes tickets', folgen: 'Me suivre soutient mon travail.', unterstuetzen: 'Soutenir',
+    liste: 'Fonctions expérimentales', bitte: 'Survole « Expérimental » avec la souris (touche sur mobile) : ✓ fonctionne, ✕ problème.',
+    keine: 'Il n’y a actuellement aucune fonction expérimentale.', gegeben: 'Retour envoyé'},
+  es: {neu: 'Nuevo', experimentell: 'Experimental', ok: 'Me funciona', fehler: 'Informar de un problema',
+    okTitel: '¿Marcar esta función como probada?', fehlerTitel: 'Informar de un problema', wunschTitel: 'Tu deseo', meldungTitel: 'Tu opinión',
+    gesendet: 'Esto se enviará a meinesmartewelt.de:',
+    senden: 'Enviar', abbrechen: 'Cancelar', schliessen: 'Cerrar', danke: 'Gracias, recibido.',
+    weg: 'No se pudo enviar.', formular: 'Abrir en el navegador', rueck: 'Dar tu opinión', wunsch: 'Proponer una idea',
+    hilfe: 'Ayuda individual: mis tickets', folgen: 'Seguirme apoya mi trabajo.', unterstuetzen: 'Apoyar',
+    liste: 'Funciones experimentales', bitte: 'Pasa el ratón sobre «Experimental» (en el móvil, tócalo): ✓ funciona, ✕ problema.',
+    keine: 'Actualmente no hay funciones experimentales.', gegeben: 'Opinión enviada'},
+  sr: {neu: 'Ново', experimentell: 'Експериментално', ok: 'Ради код мене', fehler: 'Пријави грешку',
+    okTitel: 'Пријавити функцију као тестирану?', fehlerTitel: 'Пријави грешку', wunschTitel: 'Ваша жеља', meldungTitel: 'Ваше мишљење',
+    gesendet: 'Ово ће бити послато на meinesmartewelt.de:',
+    senden: 'Пошаљи', abbrechen: 'Откажи', schliessen: 'Затвори', danke: 'Хвала, примљено.',
+    weg: 'Слање није могуће.', formular: 'Отвори у прегледачу', rueck: 'Пошаљи мишљење', wunsch: 'Предложи жељу',
+    hilfe: 'Индивидуална помоћ: моји тикети', folgen: 'Праћење подржава мој рад.', unterstuetzen: 'Подржи',
+    liste: 'Експерименталне функције', bitte: 'Пређите мишем преко „Експериментално” (на телефону додирните): ✓ ради, ✕ грешка.',
+    keine: 'Тренутно нема експерименталних функција.', gegeben: 'Мишљење послато'},
+  'sr-Latn': {neu: 'Novo', experimentell: 'Eksperimentalno', ok: 'Radi kod mene', fehler: 'Prijavi grešku',
+    okTitel: 'Prijaviti funkciju kao testiranu?', fehlerTitel: 'Prijavi grešku', wunschTitel: 'Vaša želja', meldungTitel: 'Vaše mišljenje',
+    gesendet: 'Ovo će biti poslato na meinesmartewelt.de:',
+    senden: 'Pošalji', abbrechen: 'Otkaži', schliessen: 'Zatvori', danke: 'Hvala, primljeno.',
+    weg: 'Slanje nije moguće.', formular: 'Otvori u pregledaču', rueck: 'Pošalji mišljenje', wunsch: 'Predloži želju',
+    hilfe: 'Individualna pomoć: moji tiketi', folgen: 'Praćenje podržava moj rad.', unterstuetzen: 'Podrži',
+    liste: 'Eksperimentalne funkcije', bitte: 'Pređite mišem preko „Eksperimentalno” (na telefonu dodirnite): ✓ radi, ✕ greška.',
+    keine: 'Trenutno nema eksperimentalnih funkcija.', gegeben: 'Mišljenje poslato'}};
+// Sprache wie in der Karte: sr-Latn bleibt sr-Latn (nicht blind kürzen), sonst Sprachteil, Rückfall Englisch.
+const mswSprache = hass => {
+  const l = String(hass?.language || '');
+  if (/^sr\b/i.test(l)) return /latn/i.test(l) ? 'sr-Latn' : 'sr';
+  return ['de', 'nl', 'fr', 'es'].find(x => l.startsWith(x)) || 'en';
 };
+const mswText = hass => MSW_TEXTE[mswSprache(hass)];
+
+const MSW_STIL = `
+.msw-marke{display:inline-flex;position:relative;align-items:center;justify-content:center;min-width:96px;min-height:24px;white-space:nowrap}
+.msw-badge{font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;background:#ed8c2a;color:#1a231c}
+.msw-badge.neu{background:#3b6642;color:#fff}
+.msw-knopf{width:24px;height:24px;border-radius:50%;border:1px solid currentColor;background:transparent;cursor:pointer;font-weight:700;line-height:1;padding:0}
+.msw-knopf.ja{color:var(--success-color,#2e7d32);left:calc(50% - 28px)}.msw-knopf.nein{color:var(--error-color,#c62828);left:calc(50% + 4px)}
+.msw-marke>.msw-badge{cursor:pointer}
+.msw-marke>.msw-knopf{position:absolute;top:0;visibility:hidden}
+.msw-marke.offen>.msw-knopf,.msw-marke:has(>:focus-visible)>.msw-knopf{visibility:visible}
+.msw-marke.offen>.msw-badge,.msw-marke:has(>.msw-knopf:focus-visible)>.msw-badge{opacity:0}
+@media (hover:hover) and (pointer:fine){.msw-marke:hover>.msw-knopf{visibility:visible}.msw-marke:hover>.msw-badge{opacity:0;pointer-events:none}}
+.msw-liste{margin-top:12px;border:1px solid var(--divider-color,#ccc);border-radius:8px;padding:8px 12px;flex-basis:100%}
+.msw-liste summary{cursor:pointer;font-weight:700}
+.msw-liste h4{margin:12px 0 2px}
+.msw-zeile{display:flex;align-items:center;gap:8px;padding:4px 0}
+.msw-zeile>span:first-child{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.msw-zeile small{opacity:.6}
+.msw-dialog{border:0;border-radius:12px;padding:20px;width:min(420px,92vw);background:var(--card-background-color,#fff);color:var(--primary-text-color,#212121);white-space:normal;font-weight:400}
+.msw-dialog::backdrop{background:rgba(0,0,0,.5)}
+.msw-fenster{box-sizing:border-box;width:min(660px,96vw);max-width:96vw;padding:12px}
+.msw-fenster iframe{display:block;width:100%;height:min(72vh,820px);border:1px solid var(--divider-color,#ccc);border-radius:8px;background:#fff}
+.msw-kopf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700}
+.msw-welt{margin-top:12px;border:1px solid var(--divider-color,#ccc);border-radius:8px;padding:8px 12px;flex-basis:100%}
+.msw-welt summary{cursor:pointer;font-weight:700}
+.msw-welt p{margin:8px 0 0}
+.msw-welt a{display:inline-flex;align-items:center;gap:6px}
+.msw-welt ha-icon{--mdc-icon-size:20px}
+.msw-dialog pre{white-space:pre-wrap;font-size:12px;opacity:.8}
+.msw-reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msw-reihe>button,.msw-reihe>a{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:transparent;color:inherit;cursor:pointer;text-decoration:none}
+.msw-reihe>button.haupt{background:#3b6642;border-color:#3b6642;color:#fff}`;
+
+function mswEl(tag, attrs, ...kinder) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) k.startsWith('on') ? el.addEventListener(k.slice(2), v) : el.setAttribute(k, v);
+  el.append(...kinder.filter(x => x !== null && x !== undefined && x !== false));
+  return el;
+}
+
+const mswUmgebung = hass => hass?.config?.version ? 'Home Assistant ' + hass.config.version : '';
+const mswLink = (ziel, ...inhalt) => mswEl('a', {href: ziel, target: '_blank', rel: 'noopener noreferrer'}, ...inhalt);
+const mswSymbol = name => mswEl('ha-icon', {icon: name, 'aria-hidden': 'true'});
+
+function mswZeigen(huelle, dialog, info) {
+  dialog.addEventListener('cancel', () => setTimeout(() => dialog.remove()));
+  dialog.addEventListener('close', () => info?.onClosed?.());
+  // Klicks und Tasten bleiben im Fenster, damit Akkordeons darunter nicht umschalten.
+  for (const name of ['click', 'keydown']) dialog.addEventListener(name, e => e.stopPropagation());
+  huelle.append(dialog);
+  dialog.showModal();
+}
+
+/* Adresse der Feedback-Seite mit vorausgefüllten Feldern. */
+function mswAdresse(info, art) {
+  const de = String(info.hass?.language || '').startsWith('de');
+  return MSW_ZIEL + '?' + new URLSearchParams({popup: '1', lang: de ? 'de' : 'en', art, projekt: info.projekt,
+    version: info.version || '', funktion: info.funktion || '', umgebung: mswUmgebung(info.hass), quelle: 'karte'});
+}
+
+/* Rotes Kreuz, Rückmeldung und Wunsch: die Seite selbst in einem Fenster. */
+function mswFenster(huelle, info, art) {
+  const t = mswText(info.hass), adresse = mswAdresse(info, art);
+  const dialog = mswEl('dialog', {class: 'msw-dialog msw-fenster', 'aria-label': t[art + 'Titel']});
+  const zu = () => { dialog.close(); dialog.remove(); };
+  dialog.append(
+    mswEl('div', {class: 'msw-kopf'}, mswEl('span', {}, t[art + 'Titel']),
+      mswEl('div', {class: 'msw-reihe', style: 'margin:0'}, mswEl('button', {type: 'button', onclick: zu}, t.schliessen))),
+    mswEl('iframe', {src: adresse, title: t[art + 'Titel'], referrerpolicy: 'no-referrer',
+      sandbox: 'allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox'}),
+    mswEl('div', {class: 'msw-reihe'}, mswLink(adresse, t.formular), mswLink(MSW_TICKETS, t.hilfe)));
+  // 0.11: Erst das Absenden lädt die Seite ein zweites Mal. Abbrechen blendet nichts aus.
+  let ladungen = 0;
+  dialog.querySelector('iframe').addEventListener('load', () => {
+    if (art === 'fehler' && ++ladungen === 2) info.onSent?.(info.funktion);
+  });
+  mswZeigen(huelle, dialog, info);
+}
+
+/* Grüner Haken: kurze Rückfrage, was gesendet wird. */
+function mswBestaetigen(huelle, info) {
+  const t = mswText(info.hass);
+  const daten = {art: 'ok', projekt: info.projekt, version: info.version || '', funktion: info.funktion || '',
+    umgebung: mswUmgebung(info.hass), quelle: 'karte'};
+  const meldung = mswEl('p', {role: 'status'});
+  const dialog = mswEl('dialog', {class: 'msw-dialog'});
+  const zu = () => { dialog.close(); dialog.remove(); };
+  const senden = mswEl('button', {type: 'button', class: 'haupt', onclick: async () => {
+    senden.disabled = true;
+    try {
+      const r = await fetch(MSW_ZIEL, {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...daten, text: ''}), credentials: 'omit', referrerPolicy: 'no-referrer'});
+      if (!r.ok) throw new Error(String(r.status));
+      info.onSent?.(info.funktion);
+      meldung.textContent = t.danke; senden.remove(); setTimeout(zu, 1500);
+    } catch (e) {
+      senden.disabled = false;
+      meldung.replaceChildren(t.weg + ' ', mswLink(mswAdresse(info, 'ok'), t.formular));
+    }
+  }}, t.senden);
+  const angaben = [daten.projekt, daten.version, daten.funktion, daten.umgebung].filter(Boolean).join('\n');
+  dialog.append(mswEl('h3', {}, t.okTitel), mswEl('p', {}, t.gesendet), mswEl('pre', {}, angaben), meldung,
+    mswEl('div', {class: 'msw-reihe'}, senden, mswEl('button', {type: 'button', onclick: zu}, t.abbrechen)));
+  mswZeigen(huelle, dialog, info);
+}
+
+function mswKnopf(huelle, info, art, klasse, zeichen, titel) {
+  return mswEl('button', {type: 'button', class: klasse, title: titel, 'aria-label': titel,
+    onclick: e => { e.stopPropagation(); e.preventDefault(); (art === 'ok' ? mswBestaetigen : mswFenster)(huelle, info, art); }}, zeichen);
+}
+
+function mswMarke(info) {
+  const t = mswText(info.hass), art = info.art === 'neu' ? 'neu' : 'experimentell';
+  const huelle = mswEl('span', {class: 'msw-marke'}, mswEl('style', {}, MSW_STIL), mswEl('span', {class: 'msw-badge ' + art}, t[art]));
+  huelle.append(mswKnopf(huelle, info, 'ok', 'msw-knopf ja', '✓', t.ok), mswKnopf(huelle, info, 'fehler', 'msw-knopf nein', '✕', t.fehler));
+  mswAufklappen(huelle);
+  return huelle;
+}
+
+/* Antippen und Tastatur: Aus dem Badge werden Haken und Kreuz. Gelauscht wird am ganzen Zeichen, weil manche
+   Handys „hover“ melden und der Klick dann neben dem Badge landet. */
+function mswAufklappen(huelle) {
+  const badge = huelle.querySelector('.msw-badge');
+  badge.setAttribute('role', 'button');
+  badge.setAttribute('tabindex', '0');
+  const auf = e => {
+    if (e.target.closest('.msw-knopf, dialog')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    huelle.getRootNode().querySelectorAll('.msw-marke.offen').forEach(x => x.classList.remove('offen'));
+    huelle.classList.add('offen');
+  };
+  huelle.addEventListener('click', auf);
+  huelle.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') auf(e); });
+  // Nur die Maus schließt beim Verlassen; nach dem Antippen bleiben Haken und Kreuz stehen.
+  huelle.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') huelle.classList.remove('offen'); });
+}
+
+/* Alle experimentellen Funktionen, nach Gruppen, für den Einstellungsbereich. Aufgeklappt.
+   info.gegeben (Set): Funktionen mit Rückmeldung in dieser Version bekommen den Vermerk (0.11). */
+function mswExperimentell(info) {
+  const t = mswText(info.hass), sprache = mswSprache(info.hass);
+  const wort = x => typeof x === 'string' ? x : x ? (x[sprache] || x.en || x.de) : '';
+  const alle = info.funktionen || [];
+  const bereich = mswEl('details', {class: 'msw-liste', open: ''},
+    mswEl('summary', {}, t.liste + ' (' + alle.length + ')'), mswEl('p', {}, alle.length ? t.bitte : t.keine));
+  const gruppen = new Map();
+  for (const f of alle) gruppen.set(wort(f.gruppe), [...(gruppen.get(wort(f.gruppe)) || []), f]);
+  for (const [name, liste] of gruppen) {
+    if (name) bereich.append(mswEl('h4', {}, name));
+    for (const f of liste) bereich.append(mswEl('div', {class: 'msw-zeile', 'data-key': f.key},
+      mswEl('span', {}, wort(f.label) || f.key, f.since ? mswEl('small', {}, ' ' + f.since) : null,
+        info.gegeben?.has(f.key) ? mswEl('small', {class: 'msw-gegeben'}, ' · ' + t.gegeben) : null),
+      mswMarke({...info, art: 'experimentell', funktion: f.key})));
+  }
+  bereich.addEventListener('click', e => e.stopPropagation());
+  return bereich;
+}
+
+/* Bereich „Meine smarte Welt“ für den Einstellungsbereich. */
+function mswKanal(info) {
+  const t = mswText(info.hass);
+  const bereich = mswEl('details', {class: 'msw-welt', open: ''}, mswEl('summary', {}, 'Meine smarte Welt'),
+    mswEl('p', {}, t.folgen),
+    mswEl('div', {class: 'msw-reihe'}, ...MSW_KANAELE.map(([name, symbol, ziel]) => mswLink(ziel, mswSymbol(symbol), name))),
+    mswEl('div', {class: 'msw-reihe'}, mswLink(MSW_TICKETS, mswSymbol('mdi:lifebuoy'), t.hilfe),
+      mswLink(MSW_UNTERSTUETZEN, mswSymbol('mdi:heart-outline'), t.unterstuetzen)));
+  bereich.addEventListener('click', e => e.stopPropagation());
+  return bereich;
+}
+
+function mswEinstellungen(info) {
+  const t = mswText(info.hass);
+  const huelle = mswEl('div', {class: 'msw-reihe'}, mswEl('style', {}, MSW_STIL));
+  huelle.append(mswKnopf(huelle, info, 'meldung', '', t.rueck, t.rueck), mswKnopf(huelle, info, 'wunsch', '', t.wunsch, t.wunsch));
+  if (info.funktionen) huelle.append(mswExperimentell(info));
+  huelle.append(mswKanal(info));
+  return huelle;
+}
+
+/* Anbindung an eine Karte. Die Karte setzt Plätze in ihr HTML:
+     <span class="msw-slot" data-msw="schluessel" data-msw-ort="ort"></span>   (Badge einer Funktion, nur bei Registry-Schlüsseln)
+     <div class="msw-slot" data-msw-ort="einstellungen"></div>                  (Rückmeldung, Wunsch, Liste, Meine smarte Welt)
+   und ruft nach jedem Zeichnen fuellen(wurzel) auf. cfg: {projekt, version, funktionen, neuZeichnen}. */
+function mswAnbindung(karte, cfg) {
+  const key = cfg.projekt + '_feedback';
+  const st = {els: new Map(), sig: '', shown: new Set(), pending: new Set(), loaded: false};
+  const info = extra => ({projekt: cfg.projekt, version: cfg.version, hass: karte._hass,
+    onSent: k => gesendet(k), onClosed: () => geschlossen(), ...extra});
+  const lesen = () => karte._hass?.callWS
+    ? karte._hass.callWS({type: 'frontend/get_user_data', key}).then(r => {
+        const v = r && r.value;
+        return v && v.version === cfg.version && Array.isArray(v.keys) ? v.keys.filter(k => typeof k === 'string') : [];
+      })
+    : Promise.resolve([]);
+  const gesendet = k => {
+    if (!k) return;
+    st.pending.add(k);
+    lesen().catch(() => []).then(keys => {
+      const alle = new Set([...keys, ...st.shown, ...st.pending]);
+      return karte._hass.callWS({type: 'frontend/set_user_data', key, value: {version: cfg.version, keys: [...alle]}});
+    }).catch(() => {});
+  };
+  // Erst nach dem Schließen des Fensters ausblenden (sonst verschwände das offene Fenster mit).
+  const geschlossen = () => {
+    st.pending.forEach(k => st.shown.add(k));
+    const neu = st.pending.size > 0;
+    st.pending.clear();
+    if (neu) setTimeout(() => cfg.neuZeichnen && cfg.neuZeichnen());
+  };
+  const bekannt = k => (cfg.funktionen || []).some(f => f.key === k);
+  return {
+    // Zeile mit Badge „Experimentell“; leer, wenn die Funktion nicht (mehr) experimentell ist oder schon eine Rückmeldung hat (0.11).
+    zeile(k, ort = '') {
+      if (!bekannt(k) || st.shown.has(k)) return '';
+      return `<span class="msw-slot" style="display:contents" data-msw="${k}" data-msw-ort="${ort}"></span>`;
+    },
+    einstellungen() { return '<div class="msw-slot" style="display:contents" data-msw-ort="einstellungen"></div>'; },
+    laden() {
+      if (st.loaded || !karte._hass?.callWS) return;
+      st.loaded = true;
+      lesen().then(keys => { if (keys.length) { keys.forEach(k => st.shown.add(k)); cfg.neuZeichnen && cfg.neuZeichnen(); } }).catch(() => {});
+    },
+    fuellen(wurzel) {
+      if (!wurzel || !karte._hass) return;
+      const sig = mswSprache(karte._hass) + '|' + [...st.shown].sort().join(',');
+      if (sig !== st.sig) {
+        for (const [id, el] of st.els) if (!el.querySelector('dialog[open]')) st.els.delete(id);
+        st.sig = sig;
+      }
+      wurzel.querySelectorAll('.msw-slot').forEach(slot => {
+        const k = slot.dataset.msw || '';
+        const id = (slot.dataset.mswOrt || '') + '|' + k;
+        let el = st.els.get(id);
+        if (!el) {
+          el = k ? mswMarke(info({art: 'experimentell', funktion: k}))
+                 : mswEinstellungen(info({funktionen: cfg.funktionen || [], gegeben: new Set(st.shown)}));
+          st.els.set(id, el);
+        }
+        if (slot.firstChild !== el || slot.childNodes.length !== 1) slot.replaceChildren(el);
+      });
+    },
+  };
+}
+
+// ---------------------------------------------------------------- Experimentelle Funktionen
+// Schlüsselgleich zu EXPERIMENTAL_FEATURES in const.py und EXPERIMENTELL.md. Immer aktiv, nur gekennzeichnet.
+const MSW_PROJEKT = "health_center";
+const EXPERIMENTAL = [
+  { key: "extended_metrics", since: "0.0.1", icon: "mdi:scale-bathroom", label: { de: "Erweiterte Werte und Tab „Körper“", en: "Extended values and “Body” tab", nl: "Uitgebreide waarden en tabblad “Lichaam”" } },
+  { key: "sleep_score", since: "0.0.1", icon: "mdi:sleep", label: { de: "Schlafwert", en: "Sleep score", nl: "Slaapscore" } },
+  { key: "profile_compare", since: "0.0.1", icon: "mdi:account-multiple-check", label: { de: "Profilvergleich", en: "Profile comparison", nl: "Profielvergelijking" } },
+  { key: "trend_hints", since: "0.0.1", icon: "mdi:chart-timeline-variant", label: { de: "Trend-Hinweise", en: "Trend hints", nl: "Trendhints" } },
+];
 
 // ---------------------------------------------------------------- Farben
 const COLOR_CONFIG_KEYS = {
@@ -136,8 +467,7 @@ const I18N = {
     pop_info: "Informationen", pop_chart: "Verlauf", pop_source: "Quelle", pop_diag: "Diagnose", pop_today: "Heute",
     pop_days: "Letzte {n} Tage", pop_entity: "Entität", pop_alias: "Erkannt als", pop_updated: "Aktualisiert",
     pop_sources: "Quellen", open_entity: "Entität öffnen", copy: "Kopieren", copied: "Kopiert", close: "Schließen",
-    exp_badge: "Experimentell",
-    exp_off: "Diese Funktion ist im Integrations-Dialog nicht aktiviert (Einstellungen → Geräte & Dienste → Health Center → Konfigurieren).",
+    exp_off: "Diese Funktion liefert die Integration erst ab Version 0.0.2. Aktualisiere die Integration und starte Home Assistant neu.",
     exp_extended_metrics: "Erweiterte Werte", exp_sleep_score: "Schlafwert", exp_profile_compare: "Profilvergleich",
     exp_trend_hints: "Trend-Hinweise",
   },
@@ -210,8 +540,7 @@ const I18N = {
     pop_info: "Information", pop_chart: "History", pop_source: "Source", pop_diag: "Diagnostics", pop_today: "Today",
     pop_days: "Last {n} days", pop_entity: "Entity", pop_alias: "Detected as", pop_updated: "Updated",
     pop_sources: "Sources", open_entity: "Open entity", copy: "Copy", copied: "Copied", close: "Close",
-    exp_badge: "Experimental",
-    exp_off: "This feature is not enabled in the integration dialog (Settings → Devices & services → Health Center → Configure).",
+    exp_off: "The integration provides this feature from version 0.0.2 on. Update the integration and restart Home Assistant.",
     exp_extended_metrics: "Extended values", exp_sleep_score: "Sleep score", exp_profile_compare: "Profile comparison",
     exp_trend_hints: "Trend hints",
   },
@@ -284,8 +613,7 @@ const I18N = {
     pop_info: "Informatie", pop_chart: "Verloop", pop_source: "Bron", pop_diag: "Diagnose", pop_today: "Vandaag",
     pop_days: "Laatste {n} dagen", pop_entity: "Entiteit", pop_alias: "Herkend als", pop_updated: "Bijgewerkt",
     pop_sources: "Bronnen", open_entity: "Entiteit openen", copy: "Kopiëren", copied: "Gekopieerd", close: "Sluiten",
-    exp_badge: "Experimenteel",
-    exp_off: "Deze functie is niet ingeschakeld in het integratiedialoogvenster (Instellingen → Apparaten en diensten → Health Center → Configureren).",
+    exp_off: "De integratie levert deze functie vanaf versie 0.0.2. Werk de integratie bij en herstart Home Assistant.",
     exp_extended_metrics: "Uitgebreide waarden", exp_sleep_score: "Slaapscore", exp_profile_compare: "Profielvergelijking",
     exp_trend_hints: "Trendhints",
   },
@@ -416,6 +744,10 @@ class HealthCenterCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._cfg = {};
     this._hass = null;
+    this._msw = mswAnbindung(this, {
+      projekt: MSW_PROJEKT, version: CARD_VERSION, funktionen: EXPERIMENTAL,
+      neuZeichnen: () => { this._lastHtml = ""; this._render(); },
+    });
     this._snap = null;
     this._err = null;
     this._unsub = null;
@@ -445,6 +777,7 @@ class HealthCenterCard extends HTMLElement {
 
   set hass(h) {
     this._hass = h;
+    this._msw.laden();
     if (!this._unsub && !this._subscribing) this._subscribe();
     this._render();
   }
@@ -525,7 +858,7 @@ class HealthCenterCard extends HTMLElement {
   _label(key) { return this._t(`m_${key}`); }
   _icon(key) { const c = this._cat(key); return (c && c.icon) || "mdi:heart-pulse"; }
   _color(key) { return `var(--hc-color-${METRIC_COLOR[key] || "tab-active"})`; }
-  _expOn(f) { return this._cfg.show_experimental === true && this._cfg[`exp_${f}`] === true; }
+  _expOn(f) { return true; } // seit 0.0.2 immer aktiv (Regelwerk 12, 0.5)
   _expBackend(f) { return !!(this._snap && this._snap.experimental && this._snap.experimental.features.includes(f)); }
   _isAdmin() { return !!(this._snap && this._snap.admin) && this._cfg.read_only !== true; }
   _tabs() {
@@ -774,7 +1107,7 @@ class HealthCenterCard extends HTMLElement {
       <div class="settings-accordion-body">${body}</div></details>`;
   }
   _line(label, value) { return `<div class="settings-line"><span>${esc(label)}</span><span>${esc(value)}</span></div>`; }
-  _expBadge() { return `<span class="badge exp">${esc(this._t("exp_badge"))}</span>`; }
+  _expBadge(key) { return this._msw.zeile(key, "x"); }
   _empty(icon, text, hint) {
     return `<div class="empty"><ha-icon icon="${esc(icon)}"></ha-icon><div>${esc(text)}</div>${hint ? `<div class="note">${esc(hint)}</div>` : ""}</div>`;
   }
@@ -858,8 +1191,8 @@ class HealthCenterCard extends HTMLElement {
     const week = ser ? `<div class="sec">${esc(this._t("sleep_week"))}</div>${this._bars(ser.slice(-7), { goal, color, fmt: (v) => this._dur(v) })}` : "";
     let score = "";
     if (this._expOn("sleep_score")) {
-      if (!this._expBackend("sleep_score")) score = `<div class="sec">${esc(this._t("sleep_score"))} ${this._expBadge()}</div><div class="note">${esc(this._t("exp_off"))}</div>`;
-      else if (p.sleep_score) score = `<div class="sec">${esc(this._t("sleep_score"))} ${this._expBadge()}</div><div class="hero">${this._ring(p.sleep_score.score, color, 100, 10, `<span class="big" style="font-size:1.8em">${esc(p.sleep_score.score)}</span><span class="sm">/ 100</span>`)}</div><div class="note">${esc(this._t("sleep_score_note"))}</div>`;
+      if (!this._expBackend("sleep_score")) score = `<div class="sec">${esc(this._t("sleep_score"))} ${this._expBadge("sleep_score")}</div><div class="note">${esc(this._t("exp_off"))}</div>`;
+      else if (p.sleep_score) score = `<div class="sec">${esc(this._t("sleep_score"))} ${this._expBadge("sleep_score")}</div><div class="hero">${this._ring(p.sleep_score.score, color, 100, 10, `<span class="big" style="font-size:1.8em">${esc(p.sleep_score.score)}</span><span class="sm">/ 100</span>`)}</div><div class="note">${esc(this._t("sleep_score_note"))}</div>`;
     }
     return `<div class="sec">${esc(this._t("sleep_last"))}</div><div class="bigval">${esc(usable ? this._dur(m.v) : "–")}</div>${prog}
       <div class="row muted"><span>${esc(this._t("bedtime"))}: ${esc(p.metrics.sleep_start ? this._time(p.metrics.sleep_start.v) : "–")}</span><span>${esc(this._t("waketime"))}: ${esc(p.metrics.sleep_end ? this._time(p.metrics.sleep_end.v) : "–")}</span></div>
@@ -884,7 +1217,7 @@ class HealthCenterCard extends HTMLElement {
     return `${top}<div class="grid" style="margin-top:.8em">${tiles}</div>${trend}`;
   }
   _viewBody(p) {
-    let out = `<div class="note">${this._expBadge()} ${esc(this._t("body_note"))}</div>`;
+    let out = `<div class="note">${this._expBadge("extended_metrics")} ${esc(this._t("body_note"))}</div>`;
     if (!this._expBackend("extended_metrics")) return `${out}<div class="note">${esc(this._t("exp_off"))}</div>`;
     const keys = ["weight", "body_fat", "spo2", "respiratory_rate", "body_temp"].filter((k) => p.metrics[k]);
     const tiles = keys.map((k) => this._tile(k)).join("");
@@ -928,7 +1261,7 @@ class HealthCenterCard extends HTMLElement {
     }).join("");
     let extra = "";
     if (this._expOn("profile_compare")) {
-      extra += `<div class="sec">${esc(this._t("compare_title"))} ${this._expBadge()}</div>`;
+      extra += `<div class="sec">${esc(this._t("compare_title"))} ${this._expBadge("profile_compare")}</div>`;
       if (!this._expBackend("profile_compare")) extra += `<div class="note">${esc(this._t("exp_off"))}</div>`;
       else if (this._snap.compare && this._snap.compare.length) {
         const max = Math.max(...this._snap.compare.map((r) => r.steps_avg || 0), 1);
@@ -936,7 +1269,7 @@ class HealthCenterCard extends HTMLElement {
       } else extra += `<div class="note">${esc(this._t("compare_note"))}</div>`;
     }
     if (this._expOn("trend_hints")) {
-      extra += `<div class="sec">${esc(this._t("hints_title"))} ${this._expBadge()}</div>`;
+      extra += `<div class="sec">${esc(this._t("hints_title"))} ${this._expBadge("trend_hints")}</div>`;
       if (!this._expBackend("trend_hints")) extra += `<div class="note">${esc(this._t("exp_off"))}</div>`;
       else {
         const hints = p.hints || [];
@@ -1003,6 +1336,7 @@ class HealthCenterCard extends HTMLElement {
       return `<div class="settings-line"><span>${esc(this._ago(e.t))}</span><span>${esc(this._t(`ev_${e.k}`, { profile: ph.profile || "", metric: ph.metric ? this._label(ph.metric) : "" }))}</span></div>`;
     }).join("");
     if (s.admin) html += this._acc("events", "mdi:history", this._t("acc_events"), evs || `<div class="muted">${esc(this._t("events_empty"))}</div>`, { meta: String((s.events || []).length) });
+    html += this._msw.einstellungen();
     return html;
   }
 
@@ -1092,6 +1426,7 @@ class HealthCenterCard extends HTMLElement {
     const pbTop = pb ? pb.scrollTop : 0;
     this._lastHtml = html;
     root.innerHTML = html;
+    this._msw.fuellen(root);
     if (fk) {
       const el = root.querySelector(`[data-fk="${CSS_escape(fk)}"]`);
       if (el) { if (val !== null) el.value = val; el.focus(); if (sel) { try { el.setSelectionRange(sel[0], sel[1]); } catch (_) { /* number-Felder */ } } }
@@ -1168,12 +1503,9 @@ function CSS_escape(v) { return String(v).replace(/["\\]/g, "\\$&"); }
 const EDITOR_LABELS = {
   title: "Titel", profile: "Profil festlegen (leer = Auswahl in der Karte)", show_title: "Titel anzeigen", zoom: "Zoom",
   show_profile_bar: "Profilauswahl anzeigen", default_period: "Statistik-Zeitraum", default_tab: "Starttab", read_only: "Nur Ansicht (read_only)",
-  show_experimental: "Experimentelle Funktionen anzeigen",
   show_overview: "Kategorie „Übersicht“ anzeigen", show_activity: "Kategorie „Aktivität“ anzeigen", show_sleep: "Kategorie „Schlaf“ anzeigen",
   show_heart: "Kategorie „Herz“ anzeigen", show_body: "Kategorie „Körper“ anzeigen (experimentell)", show_stats: "Kategorie „Statistik“ anzeigen",
   show_settings: "Kategorie „Einstellungen“ anzeigen",
-  exp_extended_metrics: "Erweiterte Werte (SpO₂, Gewicht, Blutdruck …) und Tab „Körper“", exp_sleep_score: "Berechneter Schlafwert",
-  exp_profile_compare: "Profilvergleich", exp_trend_hints: "Trend-Hinweise",
 };
 const EDITOR_COLORS = [
   ["tab_active", "Aktiver Tab"], ["success", "Erfolg (grün)"], ["warning", "Warnung (orange)"], ["error", "Fehler (rot)"], ["info", "Info (blau)"],
@@ -1226,13 +1558,10 @@ class HealthCenterCardEditor extends HTMLElement {
         { name: "default_period", selector: { select: { options: [{ value: "7", label: "7 Tage" }, { value: "30", label: "30 Tage" }, { value: "90", label: "90 Tage" }], mode: "dropdown" } } },
       ] },
       { type: "expandable", name: "", title: "Bearbeiten", flatten: true, schema: [sw("read_only")] },
-      { type: "expandable", name: "", title: "Experimentell", flatten: true, schema: [
-        sw("show_experimental"), ...Object.keys(EXPERIMENTAL).map((k) => sw(`exp_${k}`)),
-      ] },
     ];
   }
   _data() {
-    const d = { show_title: true, show_profile_bar: true, zoom: 1, read_only: false, show_experimental: false, ...this._cfg };
+    const d = { show_title: true, show_profile_bar: true, zoom: 1, read_only: false, ...this._cfg };
     for (const k of TAB_ORDER) if (d[`show_${k}`] === undefined) d[`show_${k}`] = true;
     if (d.default_period !== undefined) d.default_period = String(d.default_period);
     if (!d.default_tab) d.default_tab = "overview";
